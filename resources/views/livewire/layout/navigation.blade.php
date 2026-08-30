@@ -34,14 +34,7 @@ new class extends Component
                         {{ __('Dashboard') }}
                     </x-nav-link>
                     
-                    @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
-                        <x-nav-link :href="route('master.laptop-models')" :active="request()->routeIs('master.laptop-models')" wire:navigate>
-                            {{ __('Seri') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('master.charger-types')" :active="request()->routeIs('master.charger-types')" wire:navigate>
-                            {{ __('Charger') }}
-                        </x-nav-link>
-                    @endif
+
 
                     <x-nav-link :href="route('master.laptop-units')" :active="request()->routeIs('master.laptop-units')" wire:navigate>
                         {{ __('Aset Laptop') }}
@@ -111,14 +104,7 @@ new class extends Component
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
 
-            @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
-                <x-responsive-nav-link :href="route('master.laptop-models')" :active="request()->routeIs('master.laptop-models')" wire:navigate>
-                    {{ __('Seri Laptop') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('master.charger-types')" :active="request()->routeIs('master.charger-types')" wire:navigate>
-                    {{ __('Tipe Charger') }}
-                </x-responsive-nav-link>
-            @endif
+
 
             <x-responsive-nav-link :href="route('master.laptop-units')" :active="request()->routeIs('master.laptop-units')" wire:navigate>
                 {{ __('Aset Laptop') }}

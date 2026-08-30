@@ -119,7 +119,7 @@
                                         <div class="pt-4 first:pt-0 space-y-3">
                                             <div class="flex justify-between items-center">
                                                 <h4 class="font-bold text-blue-600 dark:text-blue-400 text-sm">
-                                                    {{ $unit->asset_tag }} - {{ $unit->laptopModel->brand }} {{ $unit->laptopModel->model_name }}
+                                                    {{ $unit->label_name ? $unit->label_name . ' - ' : '' }}{{ $unit->laptopType->brand }} {{ $unit->laptopType->model_name }} ({{ $unit->asset_tag }})
                                                 </h4>
                                                 <button type="button" wire:click="toggleLaptop({{ $id }})" class="text-xs text-red-500 hover:text-red-700 font-semibold">
                                                     Hapus Pilihan
@@ -130,7 +130,7 @@
                                                 <div class="flex flex-col gap-2">
                                                     <label class="inline-flex items-center text-sm font-semibold text-gray-700 dark:text-gray-300">
                                                         <input type="checkbox" wire:model="selectedLaptops.{{ $id }}.charger" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4" />
-                                                        <span class="ms-2">Charger ({{ $unit->chargerType->connector_name }}, {{ $unit->chargerType->wattage }}W) bawaan ADA</span>
+                                                        <span class="ms-2">Charger ({{ $unit->laptopType->charger_connector }}, {{ $unit->laptopType->charger_wattage }}W) bawaan ADA</span>
                                                     </label>
 
                                                     <label class="inline-flex items-center text-sm font-semibold text-gray-700 dark:text-gray-300">
@@ -174,9 +174,9 @@
                                 @endphp
                                 <div wire:click="toggleLaptop({{ $unit->id }})" class="p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex justify-between items-center {{ $isSelected ? 'bg-blue-50/50 border-blue-500 dark:bg-blue-900/20' : 'bg-gray-50 dark:bg-gray-900 border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600' }}">
                                     <div>
-                                        <p class="text-sm font-bold {{ $isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-900 dark:text-gray-100' }}">{{ $unit->asset_tag }}</p>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold">{{ $unit->laptopModel->brand }} {{ $unit->laptopModel->model_name }}</p>
-                                        <p class="text-[10px] text-gray-400">Charger: {{ $unit->chargerType->connector_name }}</p>
+                                        <p class="text-sm font-bold {{ $isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-900 dark:text-gray-100' }}">{{ $unit->label_name ? $unit->label_name . ' (' . $unit->asset_tag . ')' : $unit->asset_tag }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold">{{ $unit->laptopType->brand }} {{ $unit->laptopType->model_name }}</p>
+                                        <p class="text-[10px] text-gray-400">Charger: {{ $unit->laptopType->charger_connector }}</p>
                                     </div>
                                     <div>
                                         @if($isSelected)

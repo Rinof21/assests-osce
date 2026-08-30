@@ -16,25 +16,25 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             @if (session()->has('message'))
-                <div class="p-4 mb-4 text-sm text-green-800 rounded-xl bg-green-50 dark:bg-gray-800 dark:text-green-400 border border-green-200 dark:border-green-800 shadow-sm transition-all duration-300" role="alert">
-                    <div class="flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                        </svg>
-                        <span class="font-semibold">{{ session('message') }}</span>
-                    </div>
-                </div>
+                <script>
+                    Swal.fire({
+                        title: 'Sukses!',
+                        text: "{{ session('message') }}",
+                        icon: 'success',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                </script>
             @endif
 
             @if (session()->has('error'))
-                <div class="p-4 mb-4 text-sm text-red-800 rounded-xl bg-red-50 dark:bg-gray-800 dark:text-red-400 border border-red-200 dark:border-red-800 shadow-sm transition-all duration-300" role="alert">
-                    <div class="flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                        </svg>
-                        <span class="font-semibold">{{ session('error') }}</span>
-                    </div>
-                </div>
+                <script>
+                    Swal.fire({
+                        title: 'Error!',
+                        text: "{{ session('error') }}",
+                        icon: 'error',
+                        confirmButtonColor: '#ef4444'
+                    });
+                </script>
             @endif
 
             <!-- Search and Filter controls -->
@@ -65,6 +65,7 @@
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50/50 dark:bg-gray-900/50">
                             <tr>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">No.</th>
                                 <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Peminjam</th>
                                 <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tipe Kegiatan & Event</th>
                                 <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tanggal Pinjam</th>
@@ -77,6 +78,9 @@
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                             @forelse($loans as $loan)
                                 <tr class="hover:bg-gray-50/40 dark:hover:bg-gray-900/20 transition-colors duration-200">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-semibold">
+                                        {{ ($loans->firstItem() + $loop->index) }}
+                                    </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $loan->borrower_name }}</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">{{ $loan->department }}</div>
@@ -95,7 +99,7 @@
                                         <div class="flex flex-col gap-1">
                                             @foreach($loan->loanItems as $item)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50/60 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
-                                                    {{ $item->laptopUnit->asset_tag }} ({{ $item->laptopUnit->laptopModel->brand }})
+                                                    {{ $item->laptopUnit->label_name ?? $item->laptopUnit->asset_tag }} ({{ $item->laptopUnit->laptopType->brand ?? '' }})
                                                 </span>
                                             @endforeach
                                         </div>
@@ -144,16 +148,31 @@
                                         @endif
 
                                         <!-- Delete Action (Super Admin only) -->
-                                        @if(auth()->user()->hasRole('Super Admin'))
-                                            <button wire:click="delete({{ $loan->id }})" wire:confirm="Apakah Anda yakin ingin menghapus data peminjaman ini? Seluruh item transaksi akan dihapus secara permanen!" class="text-red-600 hover:text-red-950 dark:text-red-400 dark:hover:text-red-200 font-bold transition-colors duration-200">
-                                                Hapus
-                                            </button>
-                                        @endif
+                                         @if(auth()->user()->hasRole('Super Admin'))
+                                             <button @click="
+                                                 Swal.fire({
+                                                     title: 'Apakah Anda yakin?',
+                                                     text: 'Data peminjaman ini beserta seluruh riwayat transaksinya akan dihapus secara permanen!',
+                                                     icon: 'warning',
+                                                     showCancelButton: true,
+                                                     confirmButtonColor: '#ef4444',
+                                                     cancelButtonColor: '#3b82f6',
+                                                     confirmButtonText: 'Ya, hapus!',
+                                                     cancelButtonText: 'Batal'
+                                                 }).then((result) => {
+                                                     if (result.isConfirmed) {
+                                                         $wire.delete({{ $loan->id }})
+                                                     }
+                                                 })
+                                             " class="text-red-600 hover:text-red-950 dark:text-red-400 dark:hover:text-red-200 font-bold transition-colors duration-200">
+                                                 Hapus
+                                             </button>
+                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                                    <td colspan="8" class="px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
                                         Tidak ada data transaksi peminjaman ditemukan.
                                     </td>
                                 </tr>

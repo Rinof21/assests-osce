@@ -1,8 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Livewire\Master\LaptopModels;
-use App\Livewire\Master\ChargerTypes;
 use App\Livewire\Master\LaptopUnits;
 use App\Livewire\Loan\LoanList;
 use App\Livewire\Loan\LoanCreate;
@@ -18,8 +16,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
 
     // Master Data
-    Route::get('/master/laptop-models', LaptopModels::class)->name('master.laptop-models');
-    Route::get('/master/charger-types', ChargerTypes::class)->name('master.charger-types');
     Route::get('/master/laptop-units', LaptopUnits::class)->name('master.laptop-units');
 
     // Loans

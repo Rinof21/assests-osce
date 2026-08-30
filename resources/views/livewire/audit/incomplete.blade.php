@@ -8,15 +8,25 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             @if (session()->has('message'))
-                <div class="p-4 mb-4 text-sm text-green-800 rounded-xl bg-green-50 dark:bg-gray-800 dark:text-green-400 border border-green-200 dark:border-green-800 shadow-sm" role="alert">
-                    <span class="font-semibold">{{ session('message') }}</span>
-                </div>
+                <script>
+                    Swal.fire({
+                        title: 'Sukses!',
+                        text: "{{ session('message') }}",
+                        icon: 'success',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                </script>
             @endif
 
             @if (session()->has('error'))
-                <div class="p-4 mb-4 text-sm text-red-800 rounded-xl bg-red-50 dark:bg-gray-800 dark:text-red-400 border border-red-200 dark:border-red-800 shadow-sm" role="alert">
-                    <span class="font-semibold">{{ session('error') }}</span>
-                </div>
+                <script>
+                    Swal.fire({
+                        title: 'Error!',
+                        text: "{{ session('error') }}",
+                        icon: 'error',
+                        confirmButtonColor: '#ef4444'
+                    });
+                </script>
             @endif
 
             <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl p-6 border border-gray-100 dark:border-gray-700/50 space-y-4">
@@ -29,6 +39,7 @@
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50/50 dark:bg-gray-900/50">
                             <tr>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">No.</th>
                                 <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Unit Laptop</th>
                                 <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Komponen Hilang</th>
                                 <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Peminjam Terakhir (Bertanggung Jawab)</th>
@@ -43,11 +54,14 @@
                                     $item = $data['loan_item'];
                                 @endphp
                                 <tr class="hover:bg-gray-50/40 dark:hover:bg-gray-900/20 transition-colors duration-200">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-semibold">
+                                        {{ $loop->iteration }}
+                                    </td>
                                     <!-- Unit info -->
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $unit->asset_tag }}</div>
-                                        <div class="text-xs text-gray-500 dark:text-gray-400">{{ $unit->laptopModel->brand }} {{ $unit->laptopModel->model_name }}</div>
-                                        <div class="text-[10px] text-gray-400">S/N: {{ $unit->serial_number }}</div>
+                                        <div class="text-sm font-bold text-gray-900 dark:text-gray-100">{{ $unit->label_name ?? $unit->asset_tag }}</div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400">{{ $unit->laptopType->brand }} {{ $unit->laptopType->model_name }}</div>
+                                        <div class="text-[10px] text-gray-400">S/N: {{ $unit->serial_number }} ({{ $unit->asset_tag }})</div>
                                     </td>
                                     
                                     <!-- Lost components flags -->
@@ -55,7 +69,7 @@
                                         @if($item)
                                             @if($item->has_charger_checkout && !$item->has_charger_checkin)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
-                                                    Charger Hilang ({{ $unit->chargerType->connector_name }})
+                                                    Charger Hilang ({{ $unit->laptopType->charger_connector }})
                                                 </span>
                                             @endif
                                             @if($item->has_bag_checkout && !$item->has_bag_checkin)
@@ -92,14 +106,29 @@
 
                                     <!-- Resolve Action -->
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <button wire:click="resolve({{ $unit->id }})" wire:confirm="Apakah charger / tas laptop ini sudah diganti atau ditemukan kembali?" class="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all duration-200">
+                                        <button @click="
+                                            Swal.fire({
+                                                title: 'Apakah kelengkapan sudah kembali?',
+                                                text: 'Status unit laptop ini akan dikembalikan menjadi Standby (Tersedia).',
+                                                icon: 'question',
+                                                showCancelButton: true,
+                                                confirmButtonColor: '#10b981',
+                                                cancelButtonColor: '#3b82f6',
+                                                confirmButtonText: 'Ya, lengkapi!',
+                                                cancelButtonText: 'Batal'
+                                            }).then((result) => {
+                                                if (result.isConfirmed) {
+                                                    $wire.resolve({{ $unit->id }})
+                                                }
+                                            })
+                                        " class="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all duration-200">
                                             Lengkapi Kembali Aset
                                         </button>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                                    <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
                                         Hebat! Seluruh aset laptop & kelengkapannya saat ini lengkap. Tidak ada charger/tas yang hilang.
                                     </td>
                                 </tr>

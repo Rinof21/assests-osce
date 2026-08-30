@@ -149,7 +149,7 @@
                                             <div class="flex flex-col gap-0.5">
                                                 @foreach($loan->loanItems as $item)
                                                     <span class="inline-flex items-center text-xs font-semibold text-blue-600 dark:text-blue-400">
-                                                        {{ $item->laptopUnit->asset_tag }} ({{ $item->laptopUnit->laptopModel->brand }})
+                                                        {{ $item->laptopUnit->label_name ?? $item->laptopUnit->asset_tag }} ({{ $item->laptopUnit->laptopType->brand ?? '' }})
                                                     </span>
                                                 @endforeach
                                             </div>

@@ -6,26 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('laptop_models', function (Blueprint $table) {
+        Schema::create('laptop_types', function (Blueprint $table) {
             $table->id();
             $table->string('brand');
             $table->string('model_name');
             $table->integer('year');
             $table->text('default_specs')->nullable();
+            $table->string('charger_connector');
+            $table->integer('charger_wattage');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('laptop_models');
+        Schema::dropIfExists('laptop_types');
     }
 };

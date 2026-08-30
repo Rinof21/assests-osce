@@ -15,7 +15,7 @@
                     <select wire:model.live="selectedUnitId" id="selectedUnitId" class="mt-1 block w-full rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 py-2.5 px-4 text-sm">
                         <option value="">-- Pilih Tag Aset / Laptop --</option>
                         @foreach($units as $unit)
-                            <option value="{{ $unit->id }}">{{ $unit->asset_tag }} - {{ $unit->laptopModel->brand }} {{ $unit->laptopModel->model_name }}</option>
+                            <option value="{{ $unit->id }}">{{ $unit->asset_tag }} - {{ $unit->label_name ? $unit->label_name . ' (' . $unit->laptopType->brand . ' ' . $unit->laptopType->model_name . ')' : $unit->laptopType->brand . ' ' . $unit->laptopType->model_name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -38,9 +38,16 @@
                                     <span class="font-black text-blue-600 dark:text-blue-400 text-lg">{{ $selectedUnit->asset_tag }}</span>
                                 </div>
 
+                                @if($selectedUnit->label_name)
+                                <div>
+                                    <span class="block text-xs font-semibold text-gray-400 uppercase">Nama Label</span>
+                                    <span class="font-bold text-gray-900 dark:text-gray-100">{{ $selectedUnit->label_name }}</span>
+                                </div>
+                                @endif
+
                                 <div>
                                     <span class="block text-xs font-semibold text-gray-400 uppercase">Model / Seri</span>
-                                    <span class="font-bold text-gray-900 dark:text-gray-100">{{ $selectedUnit->laptopModel->brand }} {{ $selectedUnit->laptopModel->model_name }} ({{ $selectedUnit->laptopModel->year }})</span>
+                                    <span class="font-bold text-gray-900 dark:text-gray-100">{{ $selectedUnit->brand }} {{ $selectedUnit->model_name }} ({{ $selectedUnit->year }})</span>
                                 </div>
 
                                 <div>
@@ -50,12 +57,12 @@
 
                                 <div>
                                     <span class="block text-xs font-semibold text-gray-400 uppercase">Spesifikasi</span>
-                                    <span class="text-gray-600 dark:text-gray-400 text-xs">{{ $selectedUnit->laptopModel->default_specs ?? '-' }}</span>
+                                    <span class="text-gray-600 dark:text-gray-400 text-xs">{{ $selectedUnit->default_specs ?? '-' }}</span>
                                 </div>
 
                                 <div>
                                     <span class="block text-xs font-semibold text-gray-400 uppercase">Port Charger</span>
-                                    <span class="text-gray-700 dark:text-gray-300">{{ $selectedUnit->chargerType->connector_name }} ({{ $selectedUnit->chargerType->wattage }}W)</span>
+                                    <span class="text-gray-700 dark:text-gray-300">{{ $selectedUnit->charger_connector }} ({{ $selectedUnit->charger_wattage }}W)</span>
                                 </div>
 
                                 <div class="pt-2 border-t border-gray-100 dark:border-gray-700">

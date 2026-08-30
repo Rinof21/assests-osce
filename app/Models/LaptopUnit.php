@@ -12,22 +12,22 @@ class LaptopUnit extends Model
     use HasFactory;
 
     protected $fillable = [
-        'laptop_model_id',
-        'charger_type_id',
+        'laptop_type_id',
+        'label_name',
         'asset_tag',
         'serial_number',
+        'has_charger',
         'status',
         'condition_notes',
     ];
 
-    public function laptopModel(): BelongsTo
-    {
-        return $this->belongsTo(LaptopModel::class);
-    }
+    protected $casts = [
+        'has_charger' => 'boolean',
+    ];
 
-    public function chargerType(): BelongsTo
+    public function laptopType(): BelongsTo
     {
-        return $this->belongsTo(ChargerType::class);
+        return $this->belongsTo(LaptopType::class);
     }
 
     public function loanItems(): HasMany

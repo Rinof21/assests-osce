@@ -6,26 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('laptop_units', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('laptop_model_id')->constrained('laptop_models')->onDelete('cascade');
-            $table->foreignId('charger_type_id')->constrained('charger_types')->onDelete('cascade');
+            $table->foreignId('laptop_type_id')->constrained('laptop_types')->cascadeOnDelete();
+            $table->string('label_name')->nullable()->unique();
             $table->string('asset_tag')->unique();
             $table->string('serial_number')->unique();
-            $table->string('status')->default('Standby'); // e.g. Standby, Dipinjam - OSCE, Dipinjam - Tendik, In Maintenance, Incomplete, Afkir / Rusak
+            $table->boolean('has_charger')->default(true);
+            $table->string('status')->default('Standby'); // Standby, Dipinjam - OSCE, Dipinjam - Tendik, In Maintenance, Incomplete, Afkir / Rusak
             $table->text('condition_notes')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('laptop_units');

@@ -6,14 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class ChargerType extends Model
+class LaptopType extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'connector_name',
-        'wattage',
-        'notes',
+        'brand',
+        'model_name',
+        'year',
+        'default_specs',
+        'charger_connector',
+        'charger_wattage',
     ];
 
     public function laptopUnits(): HasMany

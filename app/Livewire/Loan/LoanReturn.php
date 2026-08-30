@@ -27,7 +27,7 @@ class LoanReturn extends Component
 
     public function loadLoanData()
     {
-        $this->loan = Loan::with(['loanItems.laptopUnit.laptopModel', 'loanItems.laptopUnit.chargerType'])
+        $this->loan = Loan::with(['loanItems.laptopUnit.laptopType'])
             ->findOrFail($this->loanId);
 
         // Populate return checklists with default values (assuming all items are returned complete)
@@ -86,14 +86,19 @@ class LoanReturn extends Component
                 
                 $lostNotes = implode(', ', $lostComponents) . ($checkin['notes'] ? " ({$checkin['notes']})" : "");
 
-                $unit->update([
+                $unitUpdate = [
                     'status' => 'Incomplete',
                     'condition_notes' => "Dipinjam oleh {$this->loan->borrower_name} ({$this->loan->department}). Kehilangan: {$lostNotes}"
-                ]);
+                ];
+                if ($chargerMissing) {
+                    $unitUpdate['has_charger'] = false;
+                }
+                $unit->update($unitUpdate);
             } else {
                 // Return to Standby if complete
                 $unit->update([
                     'status' => 'Standby',
+                    'has_charger' => true,
                     'condition_notes' => $checkin['notes'] ?: $unit->condition_notes
                 ]);
             }

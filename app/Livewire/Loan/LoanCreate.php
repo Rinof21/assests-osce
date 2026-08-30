@@ -42,8 +42,8 @@ class LoanCreate extends Component
     {
         $users = User::all();
         // Only allow borrowing standby laptops
-        $availableLaptops = LaptopUnit::with(['laptopModel', 'chargerType'])
-            ->where('status', 'Standby')
+        $availableLaptops = LaptopUnit::where('status', 'Standby')
+            ->with('laptopType')
             ->orderBy('asset_tag', 'asc')
             ->get();
 

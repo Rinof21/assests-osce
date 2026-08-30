@@ -67,7 +67,7 @@
                                 <div class="pt-6 first:pt-0 space-y-3">
                                     <div class="flex justify-between items-center">
                                         <h4 class="font-bold text-blue-600 dark:text-blue-400 text-sm">
-                                            {{ $item->laptopUnit->asset_tag }} - {{ $item->laptopUnit->laptopModel->brand }} {{ $item->laptopUnit->laptopModel->model_name }}
+                                            {{ $item->laptopUnit->label_name ? $item->laptopUnit->label_name . ' - ' : '' }}{{ $item->laptopUnit->laptopType->brand }} {{ $item->laptopUnit->laptopType->model_name }} ({{ $item->laptopUnit->asset_tag }})
                                         </h4>
                                         <div class="text-xs text-gray-400">
                                             S/N: {{ $item->laptopUnit->serial_number }}
@@ -85,7 +85,7 @@
                                                 <div class="ms-3 text-sm">
                                                     <label class="font-semibold text-gray-700 dark:text-gray-300">Charger Kembali Ada</label>
                                                     <p class="text-xs text-gray-500">
-                                                        Konektor: {{ $item->laptopUnit->chargerType->connector_name }} ({{ $item->laptopUnit->chargerType->wattage }}W)
+                                                        Konektor: {{ $item->laptopUnit->laptopType->charger_connector }} ({{ $item->laptopUnit->laptopType->charger_wattage }}W)
                                                     </p>
                                                     @if($item->has_charger_checkout && !$checkinItems[$item->id]['charger'])
                                                         <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-800 rounded dark:bg-red-900/30 dark:text-red-300">

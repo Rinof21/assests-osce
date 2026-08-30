@@ -18,7 +18,7 @@ class Dashboard extends Component
         $incompleteLaptops = LaptopUnit::where('status', 'Incomplete')->count();
 
         // Get active loans
-        $activeLoansQuery = Loan::with(['loanItems.laptopUnit.laptopModel', 'borrower'])
+        $activeLoansQuery = Loan::with(['loanItems.laptopUnit.laptopType', 'borrower'])
             ->whereIn('status', ['Active', 'Pending Approval']);
 
         // If Tendik, only show their own loans

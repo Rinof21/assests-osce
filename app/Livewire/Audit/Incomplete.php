@@ -16,8 +16,8 @@ class Incomplete extends Component
         }
 
         // Get all units with status 'Incomplete'
-        $incompleteUnits = LaptopUnit::with(['laptopModel', 'chargerType'])
-            ->where('status', 'Incomplete')
+        $incompleteUnits = LaptopUnit::where('status', 'Incomplete')
+            ->with('laptopType')
             ->get();
 
         // For each unit, let's find the last loan item where it was marked incomplete during check-in
@@ -53,6 +53,7 @@ class Incomplete extends Component
         $unit = LaptopUnit::findOrFail($unitId);
         $unit->update([
             'status' => 'Standby',
+            'has_charger' => true,
             'condition_notes' => 'Kelengkapan telah lengkap/diganti baru pada ' . date('d M Y')
         ]);
 

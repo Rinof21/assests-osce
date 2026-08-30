@@ -28,7 +28,7 @@ class LoanList extends Component
 
     public function render()
     {
-        $query = Loan::with(['borrower', 'loanItems.laptopUnit.laptopModel']);
+        $query = Loan::with(['borrower', 'loanItems.laptopUnit.laptopType']);
 
         // Search filter
         if (!empty($this->search)) {

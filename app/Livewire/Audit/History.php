@@ -35,8 +35,7 @@ class History extends Component
             return;
         }
 
-        $this->selectedUnit = LaptopUnit::with(['laptopModel', 'chargerType'])
-            ->findOrFail($this->selectedUnitId);
+        $this->selectedUnit = LaptopUnit::with('laptopType')->findOrFail($this->selectedUnitId);
 
         // Fetch all loan items related to this laptop unit, sorted newest first
         $this->historyItems = LoanItem::with(['loan'])
@@ -52,7 +51,7 @@ class History extends Component
             abort(403, 'Unauthorized.');
         }
 
-        $units = LaptopUnit::orderBy('asset_tag', 'asc')->get();
+        $units = LaptopUnit::with('laptopType')->orderBy('asset_tag', 'asc')->get();
 
         return view('livewire.audit.history', [
             'units' => $units,
