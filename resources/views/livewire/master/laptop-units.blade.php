@@ -1,8 +1,16 @@
 <div>
     <x-slot name="header">
-        <h2 class="font-semibold text-2xl text-gray-800 dark:text-gray-100 leading-tight">
-            {{ __('Daftar Aset Laptop') }}
-        </h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 class="font-extrabold text-2xl text-slate-900 leading-tight flex items-center gap-2.5">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <span>Daftar Aset Laptop</span>
+            </h2>
+            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200 w-fit">
+                Kelola Unit & Jenis Model Laptop
+            </span>
+        </div>
     </x-slot>
 
     <div class="py-12">
@@ -24,26 +32,103 @@
                 </script>
             @endif
 
-            {{-- ─── BREADCRUMB / PAGE HEADER ─── --}}
-            <div class="flex items-center space-x-3 bg-white/60 dark:bg-gray-800/60 backdrop-blur p-4 sm:rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm">
-                @if($viewMode === 'units')
+            <!-- Dashboard Stats Grid (5 Cards) -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-5">
+                <!-- Total Assets Card -->
+                <button type="button" wire:click="$set('statusFilter', '')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-blue-300 transition-all duration-200 group text-left w-full">
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl border border-blue-100 shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 group-hover:text-blue-600 transition-colors">Total Laptop</p>
+                        <p class="text-2xl font-extrabold text-slate-900">{{ $stats['totalLaptops'] }}</p>
+                    </div>
+                </button>
+
+                <!-- Standby Card -->
+                <button type="button" wire:click="$set('statusFilter', 'Standby')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 group text-left w-full">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 group-hover:text-emerald-600 transition-colors">Standby</p>
+                        <p class="text-2xl font-extrabold text-emerald-700">{{ $stats['standbyLaptops'] }}</p>
+                    </div>
+                </button>
+
+                <!-- Dipinjam Card -->
+                <a href="{{ route('loans.list') }}" wire:navigate class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-indigo-300 transition-all duration-200 group text-left w-full">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 group-hover:text-indigo-600 transition-colors">Dipinjam</p>
+                        <p class="text-2xl font-extrabold text-indigo-700">{{ $stats['borrowedLaptops'] }}</p>
+                    </div>
+                </a>
+
+                <!-- Maintenance Card -->
+                <button type="button" wire:click="$set('statusFilter', 'In Maintenance')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-amber-300 transition-all duration-200 group text-left w-full">
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl border border-amber-100 shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 group-hover:text-amber-600 transition-colors">Maintenance</p>
+                        <p class="text-2xl font-extrabold text-amber-700">{{ $stats['maintenanceLaptops'] }}</p>
+                    </div>
+                </button>
+
+                <!-- Kehilangan Card -->
+                @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
+                    <a href="{{ route('audit.incomplete') }}" wire:navigate class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-rose-300 transition-all duration-200 group text-left w-full">
+                        <div class="p-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 group-hover:text-rose-600 transition-colors">Kehilangan</p>
+                            <p class="text-2xl font-extrabold text-rose-700">{{ $stats['incompleteLaptops'] }}</p>
+                        </div>
+                    </a>
+                @else
+                    <button type="button" wire:click="$set('statusFilter', 'Incomplete')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-rose-300 transition-all duration-200 group text-left w-full">
+                        <div class="p-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 group-hover:text-rose-600 transition-colors">Kehilangan</p>
+                            <p class="text-2xl font-extrabold text-rose-700">{{ $stats['incompleteLaptops'] }}</p>
+                        </div>
+                    </button>
+                @endif
+            </div>
+
+            {{-- ─── BREADCRUMB / PAGE HEADER (UNITS MODE ONLY) ─── --}}
+            @if($viewMode === 'units')
+                <div class="flex items-center space-x-3 bg-white/60 dark:bg-gray-800/60 backdrop-blur p-4 sm:rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm">
                     <button wire:click="backToTypes" class="inline-flex items-center px-3.5 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 font-semibold text-sm transition-all duration-200 shadow-sm">
                         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
-                        Kembali
+                        Kembali ke Daftar Jenis
                     </button>
                     <div class="h-6 w-px bg-gray-300 dark:bg-gray-700"></div>
-                @endif
-                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
-                    @if($viewMode === 'types')
-                        Daftar Jenis Aset Laptop
-                    @else
-                        Unit Laptop:
-                        <span class="text-blue-600 dark:text-blue-400 font-extrabold">{{ $selectedTypeName }}</span>
-                    @endif
-                </h3>
-            </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">
+                        Unit Laptop: <span class="text-blue-600 dark:text-blue-400 font-extrabold">{{ $selectedTypeName }}</span>
+                    </h3>
+                </div>
+            @endif
 
             {{-- ─── TOOLBAR: SEARCH + FILTER + ACTION BUTTON ─── --}}
             <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl p-6 border border-gray-100 dark:border-gray-700/50 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
@@ -95,19 +180,43 @@
             {{-- VIEW MODE: TYPES                                --}}
             {{-- ═══════════════════════════════════════════════ --}}
             @if($viewMode === 'types')
-                <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700/50">
-                    <div class="overflow-x-auto">
+                <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700/50 min-h-[480px] flex flex-col justify-between">
+                    <div class="overflow-x-auto flex-1">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50/50 dark:bg-gray-900/50">
                                 <tr>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">No.</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Merk</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Nama Seri / Model</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tahun</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Spesifikasi Default</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Charger</th>
-                                    <th class="px-6 py-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Jumlah Unit</th>
-                                    <th class="px-6 py-4 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Jumlah Charger</th>
+                                    <th wire:click="sortBy('brand')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Merk</span>
+                                            <span class="text-xs">{{ $typeSortColumn === 'brand' ? ($typeSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('model_name')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Nama Seri / Model</span>
+                                            <span class="text-xs">{{ $typeSortColumn === 'model_name' ? ($typeSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('year')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Tahun</span>
+                                            <span class="text-xs">{{ $typeSortColumn === 'year' ? ($typeSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Spesifikasi</th>
+                                    <th wire:click="sortBy('laptop_units_count')" class="px-6 py-4 text-center text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center justify-center gap-1">
+                                            <span>Jumlah Unit</span>
+                                            <span class="text-xs">{{ $typeSortColumn === 'laptop_units_count' ? ($typeSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('charger_count')" class="px-6 py-4 text-center text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center justify-center gap-1">
+                                            <span>Jumlah Charger</span>
+                                            <span class="text-xs">{{ $typeSortColumn === 'charger_count' ? ($typeSortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
                                     <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Aksi</th>
                                 </tr>
                             </thead>
@@ -118,10 +227,13 @@
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100/80 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">{{ $type->brand }}</span>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $type->model_name }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <button wire:click="selectType({{ $type->id }})" class="text-sm font-bold text-blue-600 hover:text-blue-800 hover:underline transition-colors text-left">
+                                                {{ $type->model_name }}
+                                            </button>
+                                        </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ $type->year }}</td>
                                         <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300 max-w-xs truncate">{{ $type->default_specs ?? '-' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300">{{ $type->charger_connector }} ({{ $type->charger_wattage }}W)</td>
                                         <td class="px-6 py-4 text-center text-sm font-bold text-gray-800 dark:text-gray-200">
                                             {{ $type->laptop_units_count }}
                                         </td>
@@ -131,35 +243,60 @@
                                                 {{ $type->charger_count }}
                                             </span>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
-                                            <button wire:click="selectType({{ $type->id }})" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 font-semibold transition-colors duration-200">
-                                                Lihat Unit
-                                            </button>
-                                            @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
-                                                <button wire:click="editType({{ $type->id }})" class="text-amber-600 hover:text-amber-900 dark:text-amber-400 font-semibold transition-colors duration-200">
-                                                    Edit
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <div x-data="{ open: false }" class="relative inline-block text-left">
+                                                <button @click="open = !open" @click.away="open = false" type="button" class="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 focus:outline-none transition-all">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                                    </svg>
                                                 </button>
-                                            @endif
-                                            @if(auth()->user()->hasRole('Super Admin'))
-                                                <button @click="Swal.fire({
-                                                    title: 'Hapus Jenis Laptop?',
-                                                    text: 'Semua unit yang terdaftar pada jenis ini akan ikut terhapus!',
-                                                    icon: 'warning',
-                                                    showCancelButton: true,
-                                                    confirmButtonColor: '#ef4444',
-                                                    cancelButtonColor: '#6b7280',
-                                                    confirmButtonText: 'Ya, hapus!',
-                                                    cancelButtonText: 'Batal'
-                                                }).then((result) => { if (result.isConfirmed) { $wire.deleteType({{ $type->id }}) } })"
-                                                    class="text-red-600 hover:text-red-900 dark:text-red-400 font-semibold transition-colors duration-200">
-                                                    Hapus
-                                                </button>
-                                            @endif
+
+                                                <div x-show="open"
+                                                     x-transition:enter="transition ease-out duration-100"
+                                                     x-transition:enter-start="transform opacity-0 scale-95"
+                                                     x-transition:enter-end="transform opacity-100 scale-100"
+                                                     x-transition:leave="transition ease-in duration-75"
+                                                     x-transition:leave-start="transform opacity-100 scale-100"
+                                                     x-transition:leave-end="transform opacity-0 scale-95"
+                                                     class="origin-top-right absolute right-0 mt-1 w-36 rounded-2xl shadow-xl bg-white border border-slate-200 z-30 py-1.5 divide-y divide-slate-100 text-left"
+                                                     style="display: none;">
+                                                    <div class="py-1">
+                                                        <button wire:click="selectType({{ $type->id }})" @click="open = false" class="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-blue-600 flex items-center gap-2 transition-colors">
+                                                            <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                                            <span>Lihat Unit</span>
+                                                        </button>
+                                                        @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
+                                                            <button wire:click="editType({{ $type->id }})" @click="open = false" class="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center gap-2 transition-colors">
+                                                                <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                                <span>Edit</span>
+                                                            </button>
+                                                        @endif
+                                                    </div>
+                                                    @if(auth()->user()->hasRole('Super Admin'))
+                                                        <div class="py-1">
+                                                            <button @click="open = false; Swal.fire({
+                                                                title: 'Hapus Jenis Laptop?',
+                                                                text: 'Semua unit yang terdaftar pada jenis ini akan ikut terhapus!',
+                                                                icon: 'warning',
+                                                                showCancelButton: true,
+                                                                confirmButtonColor: '#ef4444',
+                                                                cancelButtonColor: '#6b7280',
+                                                                confirmButtonText: 'Ya, hapus!',
+                                                                cancelButtonText: 'Batal'
+                                                            }).then((result) => { if (result.isConfirmed) { $wire.deleteType({{ $type->id }}) } })"
+                                                                class="w-full text-left px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors">
+                                                                <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                                <span>Hapus</span>
+                                                            </button>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">
+                                        <td colspan="8" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">
                                             Belum ada jenis laptop. Klik <strong>Tambah Jenis</strong> untuk mulai.
                                         </td>
                                     </tr>
@@ -195,18 +332,48 @@
                     </div>
                 @endisset
 
-                <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700/50">
-                    <div class="overflow-x-auto">
+                <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700/50 min-h-[480px] flex flex-col justify-between">
+                    <div class="overflow-x-auto flex-1">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50/50 dark:bg-gray-900/50">
                                 <tr>
                                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">No.</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Aset Tag</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Nama Label</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Nomor Seri (S/N)</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Charger</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Kondisi & Catatan</th>
+                                    <th wire:click="sortBy('asset_tag')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Aset Tag</span>
+                                            <span class="text-xs">{{ $sortColumn === 'asset_tag' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('label_name')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Nama Label</span>
+                                            <span class="text-xs">{{ $sortColumn === 'label_name' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('serial_number')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Nomor Seri (S/N)</span>
+                                            <span class="text-xs">{{ $sortColumn === 'serial_number' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('has_charger')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Charger</span>
+                                            <span class="text-xs">{{ $sortColumn === 'has_charger' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('status')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Status</span>
+                                            <span class="text-xs">{{ $sortColumn === 'status' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
+                                    <th wire:click="sortBy('condition_notes')" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 uppercase tracking-wider cursor-pointer select-none">
+                                        <div class="flex items-center gap-1">
+                                            <span>Kondisi & Catatan</span>
+                                            <span class="text-xs">{{ $sortColumn === 'condition_notes' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+                                        </div>
+                                    </th>
                                     <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Aksi</th>
                                 </tr>
                             </thead>
@@ -255,24 +422,55 @@
                                             @endswitch
                                         </td>
                                         <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300 max-w-xs truncate">{{ $unit->condition_notes ?? '-' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                            <button wire:click="showQrModal({{ $unit->id }})" class="text-blue-600 hover:text-blue-950 dark:text-blue-400 font-semibold transition-colors duration-200">QR Code</button>
-                                            @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
-                                                <button wire:click="editUnit({{ $unit->id }})" class="text-indigo-600 hover:text-indigo-950 dark:text-indigo-400 font-semibold transition-colors duration-200">Edit</button>
-                                            @endif
-                                            @if(auth()->user()->hasRole('Super Admin'))
-                                                <button @click="Swal.fire({
-                                                    title: 'Hapus Unit?',
-                                                    text: 'Unit laptop {{ $unit->asset_tag }} akan dihapus permanen!',
-                                                    icon: 'warning',
-                                                    showCancelButton: true,
-                                                    confirmButtonColor: '#ef4444',
-                                                    cancelButtonColor: '#6b7280',
-                                                    confirmButtonText: 'Ya, hapus!',
-                                                    cancelButtonText: 'Batal'
-                                                }).then((result) => { if (result.isConfirmed) { $wire.deleteUnit({{ $unit->id }}) } })"
-                                                    class="text-red-600 hover:text-red-950 dark:text-red-400 font-semibold transition-colors duration-200">Hapus</button>
-                                            @endif
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <div x-data="{ open: false }" class="relative inline-block text-left">
+                                                <button @click="open = !open" @click.away="open = false" type="button" class="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 focus:outline-none transition-all">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                                    </svg>
+                                                </button>
+
+                                                <div x-show="open"
+                                                     x-transition:enter="transition ease-out duration-100"
+                                                     x-transition:enter-start="transform opacity-0 scale-95"
+                                                     x-transition:enter-end="transform opacity-100 scale-100"
+                                                     x-transition:leave="transition ease-in duration-75"
+                                                     x-transition:leave-start="transform opacity-100 scale-100"
+                                                     x-transition:leave-end="transform opacity-0 scale-95"
+                                                     class="origin-top-right absolute right-0 mt-1 w-36 rounded-2xl shadow-xl bg-white border border-slate-200 z-30 py-1.5 divide-y divide-slate-100 text-left"
+                                                     style="display: none;">
+                                                    <div class="py-1">
+                                                        <button wire:click="showQrModal({{ $unit->id }})" @click="open = false" class="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-blue-600 flex items-center gap-2 transition-colors">
+                                                            <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                                            <span>QR Code</span>
+                                                        </button>
+                                                        @if(auth()->user()->hasRole(['Super Admin', 'Staff IT']))
+                                                            <button wire:click="editUnit({{ $unit->id }})" @click="open = false" class="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-amber-600 flex items-center gap-2 transition-colors">
+                                                                <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                                <span>Edit Unit</span>
+                                                            </button>
+                                                        @endif
+                                                    </div>
+                                                    @if(auth()->user()->hasRole('Super Admin'))
+                                                        <div class="py-1">
+                                                            <button @click="open = false; Swal.fire({
+                                                                title: 'Hapus Unit?',
+                                                                text: 'Unit laptop {{ $unit->asset_tag }} akan dihapus permanen!',
+                                                                icon: 'warning',
+                                                                showCancelButton: true,
+                                                                confirmButtonColor: '#ef4444',
+                                                                cancelButtonColor: '#6b7280',
+                                                                confirmButtonText: 'Ya, hapus!',
+                                                                cancelButtonText: 'Batal'
+                                                            }).then((result) => { if (result.isConfirmed) { $wire.deleteUnit({{ $unit->id }}) } })"
+                                                                class="w-full text-left px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors">
+                                                                <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                                <span>Hapus</span>
+                                                            </button>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty

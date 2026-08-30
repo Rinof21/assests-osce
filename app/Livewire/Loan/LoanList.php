@@ -14,6 +14,16 @@ class LoanList extends Component
     public $search = '';
     public $statusFilter = '';
 
+    // ─── EDIT MODAL STATE ───
+    public $isEditModalOpen = false;
+    public $editingLoanId = null;
+    public $edit_borrower_name = '';
+    public $edit_department = '';
+    public $edit_activity_type = '';
+    public $edit_event_name = '';
+    public $edit_start_date = '';
+    public $edit_expected_return_date = '';
+
     protected $updatesQueryString = ['search', 'statusFilter'];
 
     public function updatingSearch()
@@ -24,6 +34,59 @@ class LoanList extends Component
     public function updatingStatusFilter()
     {
         $this->resetPage();
+    }
+
+    public function edit($id)
+    {
+        if (!auth()->user()->hasRole(['Super Admin', 'Staff IT'])) {
+            session()->flash('error', 'Anda tidak memiliki akses untuk mengedit peminjaman.');
+            return;
+        }
+
+        $loan = Loan::findOrFail($id);
+        $this->editingLoanId = $loan->id;
+        $this->edit_borrower_name = $loan->borrower_name;
+        $this->edit_department = $loan->department;
+        $this->edit_activity_type = $loan->activity_type;
+        $this->edit_event_name = $loan->event_name;
+        $this->edit_start_date = $loan->start_date ? $loan->start_date->format('Y-m-d\TH:i') : '';
+        $this->edit_expected_return_date = $loan->expected_return_date ? $loan->expected_return_date->format('Y-m-d\TH:i') : '';
+
+        $this->isEditModalOpen = true;
+    }
+
+    public function updateLoan()
+    {
+        if (!auth()->user()->hasRole(['Super Admin', 'Staff IT'])) {
+            abort(403);
+        }
+
+        $this->validate([
+            'edit_borrower_name'        => 'required|string|max:255',
+            'edit_department'           => 'required|string|max:255',
+            'edit_activity_type'        => 'required|string|max:255',
+            'edit_event_name'           => 'required|string|max:255',
+            'edit_start_date'           => 'required|date',
+            'edit_expected_return_date' => 'required|date|after_or_equal:edit_start_date',
+        ]);
+
+        $loan = Loan::findOrFail($this->editingLoanId);
+        $loan->update([
+            'borrower_name'        => $this->edit_borrower_name,
+            'department'           => $this->edit_department,
+            'activity_type'        => $this->edit_activity_type,
+            'event_name'           => $this->edit_event_name,
+            'start_date'           => $this->edit_start_date,
+            'expected_return_date' => $this->edit_expected_return_date,
+        ]);
+
+        session()->flash('message', 'Data transaksi peminjaman berhasil diperbarui!');
+        $this->isEditModalOpen = false;
+    }
+
+    public function closeEditModal()
+    {
+        $this->isEditModalOpen = false;
     }
 
     public function render()

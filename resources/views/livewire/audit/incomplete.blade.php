@@ -1,8 +1,16 @@
 <div>
     <x-slot name="header">
-        <h2 class="font-semibold text-2xl text-gray-800 dark:text-gray-100 leading-tight">
-            {{ __('Lacak Charger Hilang / Aksesoris Tertukar') }}
-        </h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 class="font-extrabold text-2xl text-slate-900 leading-tight flex items-center gap-2.5">
+                <svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <span>Pelacakan Kehilangan & Unit Incomplete</span>
+            </h2>
+            <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-full border border-rose-200 w-fit">
+                Audit Charger & Tas Laptop
+            </span>
+        </div>
     </x-slot>
 
     <div class="py-12">
@@ -29,13 +37,13 @@
                 </script>
             @endif
 
-            <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl p-6 border border-gray-100 dark:border-gray-700/50 space-y-4">
+            <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md overflow-hidden shadow-xl sm:rounded-2xl p-6 border border-gray-100 dark:border-gray-700/50 min-h-[480px] flex flex-col justify-between space-y-4">
                 <div class="border-b border-gray-100 dark:border-gray-700 pb-3">
                     <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Daftar Aset Hilang / Incomplete</h3>
                     <p class="text-xs text-gray-500">Menampilkan seluruh laptop yang belum dikembalikan kelengkapannya beserta penanggung jawab terakhir.</p>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto flex-1">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50/50 dark:bg-gray-900/50">
                             <tr>

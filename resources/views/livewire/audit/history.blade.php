@@ -1,8 +1,16 @@
 <div>
     <x-slot name="header">
-        <h2 class="font-semibold text-2xl text-gray-800 dark:text-gray-100 leading-tight">
-            {{ __('Audit Trail & Riwayat Penggunaan Unit') }}
-        </h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 class="font-extrabold text-2xl text-slate-900 leading-tight flex items-center gap-2.5">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <span>Audit Trail & Riwayat Penggunaan</span>
+            </h2>
+            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200 w-fit">
+                Log Historis Transaksi Unit
+            </span>
+        </div>
     </x-slot>
 
     <div class="py-12">
@@ -110,7 +118,7 @@
 
                     <!-- Right: History Timeline Audit Trail -->
                     <div class="lg:col-span-2 space-y-6">
-                        <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md p-6 rounded-3xl border border-gray-100 dark:border-gray-700/50 shadow-xl space-y-6">
+                        <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md p-6 rounded-3xl border border-gray-100 dark:border-gray-700/50 shadow-xl space-y-6 min-h-[480px]">
                             <div class="border-b border-gray-100 dark:border-gray-700 pb-3">
                                 <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Timeline Riwayat Penggunaan</h3>
                                 <p class="text-xs text-gray-500">Menelusuri riwayat serah terima per unit secara kronologis</p>

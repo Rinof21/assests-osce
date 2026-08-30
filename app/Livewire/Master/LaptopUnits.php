@@ -19,6 +19,13 @@ class LaptopUnits extends Component
     public $search = '';
     public $statusFilter = '';
 
+    // ─── SORTING state ───
+    public $sortColumn = 'asset_tag';
+    public $sortDirection = 'asc';
+
+    public $typeSortColumn = 'brand';
+    public $typeSortDirection = 'asc';
+
     // ─── TYPE form fields ───
     public $typeId = null;
     public $type_brand = '';
@@ -45,10 +52,30 @@ class LaptopUnits extends Component
     public $qrConnectorName = '';
     public $isQrModalOpen = false;
 
-    protected $queryString = ['search', 'statusFilter'];
+    protected $queryString = ['search', 'statusFilter', 'sortColumn', 'sortDirection'];
 
     public function updatingSearch() { $this->resetPage(); }
     public function updatingStatusFilter() { $this->resetPage(); }
+
+    public function sortBy($column)
+    {
+        if ($this->viewMode === 'types') {
+            if ($this->typeSortColumn === $column) {
+                $this->typeSortDirection = $this->typeSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                $this->typeSortColumn = $column;
+                $this->typeSortDirection = 'asc';
+            }
+        } else {
+            if ($this->sortColumn === $column) {
+                $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                $this->sortColumn = $column;
+                $this->sortDirection = 'asc';
+            }
+        }
+        $this->resetPage();
+    }
 
     // ─────────────────────────────────
     // NAVIGATION
@@ -62,6 +89,8 @@ class LaptopUnits extends Component
         $this->viewMode = 'units';
         $this->search = '';
         $this->statusFilter = '';
+        $this->sortColumn = 'asset_tag';
+        $this->sortDirection = 'asc';
         $this->resetPage();
     }
 
@@ -81,6 +110,14 @@ class LaptopUnits extends Component
 
     public function render()
     {
+        $stats = [
+            'totalLaptops' => LaptopUnit::count(),
+            'standbyLaptops' => LaptopUnit::where('status', 'Standby')->count(),
+            'borrowedLaptops' => LaptopUnit::whereIn('status', ['Dipinjam - OSCE', 'Dipinjam - Tendik'])->count(),
+            'maintenanceLaptops' => LaptopUnit::where('status', 'In Maintenance')->count(),
+            'incompleteLaptops' => LaptopUnit::where('status', 'Incomplete')->count(),
+        ];
+
         if ($this->viewMode === 'types') {
             $query = LaptopType::withCount([
                 'laptopUnits',
@@ -95,9 +132,13 @@ class LaptopUnits extends Component
                 });
             }
 
-            $types = $query->orderBy('brand')->orderBy('model_name')->paginate(15);
+            $allowedTypeSorts = ['brand', 'model_name', 'year', 'laptop_units_count', 'charger_count'];
+            $sortCol = in_array($this->typeSortColumn, $allowedTypeSorts) ? $this->typeSortColumn : 'brand';
+            $sortDir = strtolower($this->typeSortDirection) === 'desc' ? 'desc' : 'asc';
 
-            return view('livewire.master.laptop-units', compact('types'))->layout('layouts.app');
+            $types = $query->orderBy($sortCol, $sortDir)->paginate(15);
+
+            return view('livewire.master.laptop-units', compact('types', 'stats'))->layout('layouts.app');
         } else {
             $query = LaptopUnit::where('laptop_type_id', $this->selectedTypeId)
                 ->with('laptopType');
@@ -115,10 +156,14 @@ class LaptopUnits extends Component
                 $query->where('status', $this->statusFilter);
             }
 
-            $units = $query->orderBy('asset_tag')->paginate(15);
+            $allowedUnitSorts = ['asset_tag', 'label_name', 'serial_number', 'has_charger', 'status', 'condition_notes'];
+            $sortCol = in_array($this->sortColumn, $allowedUnitSorts) ? $this->sortColumn : 'asset_tag';
+            $sortDir = strtolower($this->sortDirection) === 'desc' ? 'desc' : 'asc';
+
+            $units = $query->orderBy($sortCol, $sortDir)->paginate(15);
             $selectedType = LaptopType::find($this->selectedTypeId);
 
-            return view('livewire.master.laptop-units', compact('units', 'selectedType'))->layout('layouts.app');
+            return view('livewire.master.laptop-units', compact('units', 'selectedType', 'stats'))->layout('layouts.app');
         }
     }
 

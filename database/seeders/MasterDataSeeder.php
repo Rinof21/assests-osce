@@ -145,5 +145,28 @@ class MasterDataSeeder extends Seeder
                 'condition_notes' => $i == 2 ? 'Mati total' : 'Kondisi lambat, keyboard agak keras',
             ]);
         }
+
+        // 4. Create Sample Loan for Borrowed Unit
+        $borrowedUnit = LaptopUnit::where('status', 'like', 'Dipinjam%')->first();
+        if ($borrowedUnit) {
+            $loan = \App\Models\Loan::create([
+                'borrower_id' => $tendik->id,
+                'borrower_name' => $tendik->name,
+                'department' => 'Tendik / Pengajaran',
+                'activity_type' => 'Kegiatan Operasional Tendik',
+                'event_name' => 'Persiapan Ujian & Materi Pembelajaran',
+                'start_date' => now()->subDays(2),
+                'expected_return_date' => now()->addDays(5),
+                'status' => 'Active',
+            ]);
+
+            \App\Models\LoanItem::create([
+                'loan_id' => $loan->id,
+                'laptop_unit_id' => $borrowedUnit->id,
+                'has_charger_checkout' => true,
+                'has_bag_checkout' => true,
+                'checkout_notes' => 'Peminjaman unit untuk persiapan ujian',
+            ]);
+        }
     }
 }
