@@ -14,7 +14,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <!-- Greeting & Quick Actions Banner -->
             <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 rounded-3xl p-6 md:p-8 text-white shadow-xl shadow-blue-500/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
                 <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
@@ -147,17 +147,79 @@
             <!-- Two Column Layout: Active Loans & Recent Activities -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <!-- Active Loans Table (Colspan 2) -->
-                <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex justify-between items-center">
-                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <div class="lg:col-span-2 bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4 sm:space-y-5">
+                    <div class="flex items-center justify-between gap-3 pb-1 border-b border-slate-100 sm:border-0 sm:pb-0">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                             <span>{{ auth()->user()->hasRole('Tendik') ? 'Peminjaman Aktif Saya' : 'Peminjaman Aktif / Menunggu Persetujuan' }}</span>
                         </h3>
-                        <a href="{{ route('loans.list') }}" wire:navigate class="text-xs text-blue-600 hover:text-blue-700 font-bold transition-colors">
-                            Lihat Semua &rarr;
+                        <a href="{{ route('loans.list') }}" wire:navigate class="shrink-0 text-xs text-blue-600 hover:text-blue-700 font-bold transition-colors inline-flex items-center gap-1 hover:underline">
+                            <span>Lihat Semua</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                         </a>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <!-- Mobile Card View (block md:hidden) -->
+                    <div class="block md:hidden space-y-3">
+                        @forelse($activeLoans as $loan)
+                            <div class="p-4 bg-slate-50/80 hover:bg-slate-50 rounded-2xl border border-slate-200/90 space-y-3 transition-colors">
+                                <div class="flex items-start justify-between gap-2.5">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-sm font-bold text-slate-900 truncate">{{ $loan->borrower_name }}</div>
+                                        <div class="text-xs text-slate-500 font-medium truncate">{{ $loan->department }}</div>
+                                    </div>
+                                    <div class="shrink-0">
+                                        @if($loan->status == 'Pending Approval')
+                                            <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>
+                                                Pending
+                                            </span>
+                                        @elseif($loan->status == 'Active')
+                                            <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                                                Aktif
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                {{ $loan->status }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="text-xs bg-white p-3 rounded-xl border border-slate-200/70 space-y-1">
+                                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                                        <span class="truncate">{{ $loan->activity_type }}</span>
+                                    </div>
+                                    <p class="text-slate-500 pl-5 text-[11px] leading-relaxed">
+                                        {{ $loan->event_name }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                        <span>Unit Laptop ({{ $loan->loanItems->count() }}):</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        @foreach($loan->loanItems as $item)
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50/90 px-2.5 py-1 rounded-lg border border-blue-200/70">
+                                                <span>{{ $item->laptopUnit->label_name ?? $item->laptopUnit->asset_tag }}</span>
+                                                <span class="text-blue-500 font-normal text-[10px]">({{ $item->laptopUnit->laptopType->brand ?? '' }})</span>
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-100">
+                                Tidak ada peminjaman aktif saat ini.
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <!-- Desktop Table View (hidden md:block) -->
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
